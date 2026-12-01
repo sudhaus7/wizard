@@ -180,6 +180,58 @@ final class PageAndContentGenerationTest extends FunctionalTestCase
         self::assertSame($textElement['uid'], $translation['l18n_parent']);
     }
 
+    #[Test]
+    public function mmRelationOfAClonedPagePointsToTheClonedTargetPage(): void
+    {
+        $this->runWizard();
+
+        $linksPage = $this->findClonedRecord('pages', 'slug', '/links', 30);
+        $childPage = $this->findClonedRecord('pages', 'slug', '/links/child', 34);
+
+        $queryBuilder = $this->get(ConnectionPool::class)->getQueryBuilderForTable('tx_template_pages_related_mm');
+        $foreignUids = $queryBuilder
+            ->select('uid_foreign')
+            ->from('tx_template_pages_related_mm')
+            ->where(
+                $queryBuilder->expr()->eq('uid_local', $queryBuilder->createNamedParameter($linksPage['uid'], Connection::PARAM_INT))
+            )
+            ->executeQuery()
+            ->fetchFirstColumn();
+
+        self::assertSame([$childPage['uid']], array_map(intval(...), $foreignUids));
+    }
+
+    #[Test]
+    public function emptySelectRelationWithoutMmStaysEmpty(): void
+    {
+        $this->runWizard();
+
+        $textElement = $this->findClonedRecord('tt_content', 'header', 'Text with links', 100);
+
+        self::assertNull($textElement['tx_template_related_pages']);
+    }
+
+    #[Test]
+    public function selectRelationWithoutMmPointsToTheClonedPage(): void
+    {
+        $this->runWizard();
+
+        $childPage = $this->findClonedRecord('pages', 'slug', '/links/child', 34);
+        $hiddenElement = $this->findClonedRecord('tt_content', 'header', 'Hidden element', 101);
+
+        self::assertSame((string)$childPage['uid'], (string)$hiddenElement['tx_template_related_pages']);
+    }
+
+    #[Test]
+    public function emptyNullableLinkStaysEmpty(): void
+    {
+        $this->runWizard();
+
+        $textElement = $this->findClonedRecord('tt_content', 'header', 'Text with links', 100);
+
+        self::assertNull($textElement['tx_template_optional_link']);
+    }
+
     private function runWizard(): void
     {
         $tester = new CommandTester($this->get(RunCommand::class));
