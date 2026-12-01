@@ -1590,7 +1590,11 @@ final class CreateProcess implements LoggerAwareInterface
      */
     public function finalContent_tt_content(array $row): array
     {
-        $event = new FinalContentByCtypeEvent($row['CType'], $row['CType'] === 'list' ? $row['list_type'] : null, $row, $this);
+        $listType = null;
+        if ($row['CType'] === 'list' && isset($row['list_type']) && !empty( $row['list_type'])) {
+            $listType = (string)$row['list_type'];
+        }
+        $event = new FinalContentByCtypeEvent($row['CType'], $listType, $row, $this);
         $this->eventDispatcher->dispatch($event);
         return $event->getRecord();
     }

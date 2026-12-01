@@ -9,6 +9,9 @@ This is a TYPO3 extension with the extension key `sudhaus7_wizard`. With this ex
 
 Changelog
 
+2.0.3
+* Bugfix: Avoid undefined `list_type` access for content events (the field is deprecated and removed from TYPO3 v14 on, but legacy or remote data may still contain it)
+
 2.0.2
 * Bugfix: Show the backend labels for English and German users on TYPO3 v14
 * Bugfix: Tell the editor why the status "ready" was not taken over
