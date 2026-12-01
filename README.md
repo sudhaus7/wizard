@@ -9,6 +9,27 @@ This is a TYPO3 extension with the extension key `sudhaus7_wizard`. With this ex
 
 Changelog
 
+2.0.2
+* Bugfix: Show the backend labels for English and German users on TYPO3 v14
+* Bugfix: Tell the editor why the status "ready" was not taken over
+* Bugfix: Copy MM relations without asking for a uid on DBAL 4
+* Bugfix: Skip empty select relations without MM instead of aborting
+* Bugfix: Accept NULL in backend user, group and link fields
+
+2.0.1
+* Bugfix: Retry failed wizard server requests unchanged with growing pauses
+
+2.0.0
+* Supports TYPO3 13.4 and 14.3 (`^13.4 || ^14.3`), PHP 8.2 to 8.5
+* Feature: Site Settings are now cloned. Listen to `LoadInitialSiteSettingsEvent` and `BeforeSiteSettingsWriteEvent` to modify them
+* Breaking change: `SourceInterface` has a new method for reading the site settings of a source. Add this to your own Source implementations:
+```php
+public function getSiteSettings(mixed $id): array;
+```
+* Bugfix: The DataHandler hooks are registered in `ext_localconf.php`
+* Bugfix: Group relations of cloned records point to the clones
+* Core APIs removed or changed in TYPO3 v14 are replaced; version-specific TCA is written by one class per core (`Core13`, `Core14`)
+
 1.0.1
 * Feature: Added site set support
 * Bugfix: Corrected sites config path for classic installations
